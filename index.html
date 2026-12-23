@@ -34,6 +34,8 @@ a{color:var(--blue-500)}
 label{display:block;font-size:13px;font-weight:600;color:var(--grey-700);margin:16px 0 6px}
 label.check{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--grey-900);font-weight:500}
 label.check input{width:20px;height:20px;margin:0;accent-color:var(--blue-500)}
+.checks{display:flex;flex-wrap:wrap;gap:12px 20px;margin-top:12px}
+.checks label.check{margin:0}
 input,select,textarea{width:100%;padding:12px 14px;border:1px solid var(--grey-200);border-radius:12px;font:15px var(--font);color:var(--grey-900);background:var(--white)}
 textarea{min-height:88px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue-500)}
@@ -322,9 +324,10 @@ function renderWorker() {
       <button class="btn primary" data-schedule="${i.id}">일정 확정하기</button></div>` : `
       <form data-report="${i.id}">
         <label>실제 방문일</label><input type="date" name="visitDate" value="${esc(visit)}" required>
-        <div class="row" style="margin-top:12px">
-          <label class="check" style="margin:0"><input type="checkbox" name="holiday" ${holiday ? 'checked' : ''}>주말·공휴일</label>
-          <label class="check" style="margin:0"><input type="checkbox" name="night" ${night ? 'checked' : ''}>야간 긴급 출동</label>
+        <div class="checks">
+          <label class="check"><input type="radio" name="dayType" value="weekday" ${holiday ? '' : 'checked'}>평일</label>
+          <label class="check"><input type="radio" name="dayType" value="holiday" ${holiday ? 'checked' : ''}>주말·공휴일</label>
+          <label class="check"><input type="checkbox" name="night" ${night ? 'checked' : ''}>야간 긴급 출동</label>
         </div>
         <div class="fee"><span>인건비</span><b data-fee>${won(feeFor(holiday, night))}</b></div>
         <label>작업 내용</label><textarea name="note" required placeholder="무엇을 했는지 적어 주세요">${esc(i.note)}</textarea>
@@ -527,9 +530,9 @@ document.addEventListener('change', e => {
   const f = e.target.closest('form[data-report]');
   if (!f) return;
   // 방문일을 바꾸면 토·일·공휴일 여부를 자동으로 체크해요. 목록에 없는 휴일은 직접 체크하면 돼요.
-  if (e.target.name === 'visitDate') f.elements.holiday.checked = isOffDay(f.elements.visitDate.value);
-  if (['visitDate', 'holiday', 'night'].includes(e.target.name)) {
-    f.querySelector('[data-fee]').textContent = won(feeFor(f.elements.holiday.checked, f.elements.night.checked));
+  if (e.target.name === 'visitDate') f.elements.dayType.value = isOffDay(f.elements.visitDate.value) ? 'holiday' : 'weekday';
+  if (['visitDate', 'dayType', 'night'].includes(e.target.name)) {
+    f.querySelector('[data-fee]').textContent = won(feeFor(f.elements.dayType.value === 'holiday', f.elements.night.checked));
   }
 });
 
@@ -545,7 +548,7 @@ document.addEventListener('submit', async e => {
       }, 'request');
     } else if (f.dataset.report) {
       await run('report', {
-        id: Number(f.dataset.report), visitDate: fd.get('visitDate'), holiday: !!fd.get('holiday'), night: !!fd.get('night'),
+        id: Number(f.dataset.report), visitDate: fd.get('visitDate'), holiday: fd.get('dayType') === 'holiday', night: !!fd.get('night'),
         note: fd.get('note').trim(), material: Number(fd.get('material')) || 0, materialNote: fd.get('materialNote').trim(),
         photos: await readPhotos(f.elements.photos),
       }, 'report');
