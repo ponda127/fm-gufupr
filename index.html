@@ -13,6 +13,7 @@
   --grey-900:#191F28;--grey-800:#333D4B;--grey-700:#4E5968;--grey-600:#6B7684;--grey-500:#8B95A1;
   --grey-400:#B0B8C1;--grey-300:#D1D6DB;--grey-200:#E5E8EB;--grey-100:#F2F4F6;--grey-50:#F9FAFB;--white:#FFFFFF;
   --red-500:#F04452;
+  --detail:14px; /* 세부 글씨 크기: 신청 내용 박스와 같은 크기로 통일 */
   --font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
 }
 *{box-sizing:border-box}
@@ -22,7 +23,7 @@ h1{font-size:28px;font-weight:700;letter-spacing:-.02em;margin:0 0 4px}
 h2{font-size:20px;font-weight:700;letter-spacing:-.015em;margin:0 0 16px}
 a{color:var(--blue-500)}
 .sub{color:var(--grey-700)}
-.caption{font-size:12px;font-weight:500;color:var(--grey-600)}
+.caption{font-size:var(--detail);font-weight:500;color:var(--grey-600)}
 .num{font-variant-numeric:tabular-nums}
 .card{background:var(--white);border:1px solid var(--grey-200);border-radius:16px;padding:20px;margin-bottom:12px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
@@ -31,8 +32,8 @@ a{color:var(--blue-500)}
 .tabs{display:grid;grid-template-columns:repeat(5,1fr);background:var(--grey-100);border-radius:14px;padding:4px;margin:16px 0 20px;position:sticky;top:8px;z-index:5}
 .tab{border:0;background:transparent;padding:10px 0;border-radius:10px;font:600 14px var(--font);color:var(--grey-600);cursor:pointer}
 .tab.on{background:var(--white);color:var(--grey-900);box-shadow:0 1px 2px rgba(2,32,71,.06)}
-label{display:block;font-size:13px;font-weight:600;color:var(--grey-700);margin:16px 0 6px}
-label.check{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--grey-900);font-weight:500}
+label{display:block;font-size:var(--detail);font-weight:600;color:var(--grey-700);margin:16px 0 6px}
+label.check{display:flex;align-items:center;gap:8px;font-size:var(--detail);color:var(--grey-900);font-weight:500}
 label.check input{width:20px;height:20px;margin:0;accent-color:var(--blue-500)}
 .checks{display:flex;flex-wrap:wrap;gap:12px 20px;margin-top:12px}
 .checks label.check{margin:0}
@@ -43,22 +44,23 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue-500
 .btn{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 16px;border-radius:12px;border:0;font:600 15px var(--font);cursor:pointer;background:var(--grey-100);color:var(--grey-800);text-decoration:none}
 .btn.primary{background:var(--blue-500);color:#fff}
 .btn.block{width:100%;height:56px;border-radius:16px;margin-top:24px;font-size:16px}
-.btn.sm{height:36px;font-size:13px;padding:0 12px;border-radius:10px}
+.btn.sm{height:36px;font-size:var(--detail);padding:0 12px;border-radius:10px}
 .btn:disabled{opacity:.5;cursor:default}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--grey-100);color:var(--grey-700);white-space:nowrap}
+.tag{display:inline-block;padding:4px 10px;border-radius:999px;font-size:var(--detail);font-weight:600;background:var(--grey-100);color:var(--grey-700);white-space:nowrap}
 .tag.blue{background:var(--blue-50);color:var(--blue-500)}
 .tag.red{color:var(--red-500)}
 .head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .title{font-size:17px;font-weight:700;margin:6px 0 2px}
-.meta{font-size:13px;color:var(--grey-600)}
+.meta{font-size:var(--detail);color:var(--grey-600)}
+.nw{white-space:nowrap}
 .photos{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .photos a{display:block;width:72px;height:72px;border-radius:10px;border:1px solid var(--grey-200);background:var(--grey-100) center/cover no-repeat;font-size:12px;color:var(--grey-600);text-align:center;line-height:72px;text-decoration:none}
-.box{background:var(--grey-100);border-radius:12px;padding:14px;margin-top:12px;font-size:14px;white-space:pre-wrap}
+.box{background:var(--grey-100);border-radius:12px;padding:14px;margin-top:12px;font-size:var(--detail);white-space:pre-wrap}
 .fee{display:flex;justify-content:space-between;align-items:center;background:var(--blue-50);border-radius:12px;padding:14px;margin-top:16px}
 .fee b{color:var(--blue-500);font-size:18px;font-variant-numeric:tabular-nums}
 .empty{text-align:center;color:var(--grey-500);padding:40px 0}
-table{width:100%;border-collapse:collapse;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:var(--detail)}
 th,td{padding:12px 8px;border-bottom:1px solid var(--grey-200);text-align:left}
 th{background:var(--grey-100);font-weight:600;color:var(--grey-700)}
 td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
@@ -78,11 +80,11 @@ tr.total td{background:var(--blue-50);color:var(--blue-500);font-weight:700}
 .pcard{background:var(--white);border:1px solid var(--grey-200);border-radius:16px;padding:16px}
 .pcard.on{border-color:var(--blue-500)}
 .pcard .big{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;margin:4px 0 8px}
-.pcard dl{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;margin:0;font-size:13px}
+.pcard dl{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;margin:0;font-size:var(--detail)}
 .pcard dt{color:var(--grey-600)}
 .pcard dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;color:var(--grey-800)}
 .bars{display:grid;gap:12px}
-.bar-row{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:8px;font-size:13px}
+.bar-row{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:8px;font-size:var(--detail)}
 .bar-track{display:flex;align-items:center;gap:8px;min-width:0}
 .bar{height:20px;background:var(--blue-500);border-radius:0 4px 4px 0;min-width:2px}
 .bar-val{color:var(--grey-800);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -276,7 +278,7 @@ function itemHead(item) {
   return `<div class="head">
     <div><span class="caption">${esc(item.prop)}</span>
       <div class="title">${esc(item.room)} · ${esc(item.category)}</div>
-      <div class="meta">${esc(item.urgency)} · 희망일 ${esc(item.wishDate)}${item.visitDate ? ` · 방문 ${esc(item.visitDate)}` : ''}</div></div>
+      <div class="meta">${esc(item.urgency)} · <span class="nw">희망일 ${esc(item.wishDate)}</span>${item.visitDate ? ` · <span class="nw">방문 ${esc(item.visitDate)}</span>` : ''}</div></div>
     <span class="tag ${cls}">${esc(item.status)}</span></div>
     <div class="box">${esc(item.desc)}</div>${photosHtml(item.photos)}`;
 }
