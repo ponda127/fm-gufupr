@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-title" content="시설관리">
+<title>시설관리 업무현황</title>
+<style>
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+:root{
+  --blue-500:#3182F6;--blue-50:#E8F3FF;
+  --grey-900:#191F28;--grey-800:#333D4B;--grey-700:#4E5968;--grey-600:#6B7684;--grey-500:#8B95A1;
+  --grey-400:#B0B8C1;--grey-300:#D1D6DB;--grey-200:#E5E8EB;--grey-100:#F2F4F6;--grey-50:#F9FAFB;--white:#FFFFFF;
+  --red-500:#F04452;
+  --font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--grey-50);color:var(--grey-900);font-family:var(--font);font-size:15px;line-height:1.5;word-break:keep-all}
+.wrap{max-width:720px;margin:0 auto;padding:24px 16px 96px}
+h1{font-size:28px;font-weight:700;letter-spacing:-.02em;margin:0 0 4px}
+h2{font-size:20px;font-weight:700;letter-spacing:-.015em;margin:0 0 16px}
+a{color:var(--blue-500)}
+.sub{color:var(--grey-700)}
+.caption{font-size:12px;font-weight:500;color:var(--grey-600)}
+.num{font-variant-numeric:tabular-nums}
+.card{background:var(--white);border:1px solid var(--grey-200);border-radius:16px;padding:20px;margin-bottom:12px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
+.chip{flex:none;padding:8px 14px;border-radius:999px;border:1px solid var(--grey-200);background:var(--white);font:600 14px var(--font);color:var(--grey-700);cursor:pointer}
+.chip.on{background:var(--blue-50);color:var(--blue-500);border-color:transparent}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);background:var(--grey-100);border-radius:14px;padding:4px;margin:16px 0 20px;position:sticky;top:8px;z-index:5}
+.tab{border:0;background:transparent;padding:10px 0;border-radius:10px;font:600 14px var(--font);color:var(--grey-600);cursor:pointer}
+.tab.on{background:var(--white);color:var(--grey-900);box-shadow:0 1px 2px rgba(2,32,71,.06)}
+label{display:block;font-size:13px;font-weight:600;color:var(--grey-700);margin:16px 0 6px}
+label.check{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--grey-900);font-weight:500}
+label.check input{width:20px;height:20px;margin:0;accent-color:var(--blue-500)}
+input,select,textarea{width:100%;padding:12px 14px;border:1px solid var(--grey-200);border-radius:12px;font:15px var(--font);color:var(--grey-900);background:var(--white)}
+textarea{min-height:88px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue-500)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 16px;border-radius:12px;border:0;font:600 15px var(--font);cursor:pointer;background:var(--grey-100);color:var(--grey-800);text-decoration:none}
+.btn.primary{background:var(--blue-500);color:#fff}
+.btn.block{width:100%;height:56px;border-radius:16px;margin-top:24px;font-size:16px}
+.btn.sm{height:36px;font-size:13px;padding:0 12px;border-radius:10px}
+.btn:disabled{opacity:.5;cursor:default}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--grey-100);color:var(--grey-700);white-space:nowrap}
+.tag.blue{background:var(--blue-50);color:var(--blue-500)}
+.tag.red{color:var(--red-500)}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.title{font-size:17px;font-weight:700;margin:6px 0 2px}
+.meta{font-size:13px;color:var(--grey-600)}
+.photos{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.photos a{display:block;width:72px;height:72px;border-radius:10px;border:1px solid var(--grey-200);background:var(--grey-100) center/cover no-repeat;font-size:12px;color:var(--grey-600);text-align:center;line-height:72px;text-decoration:none}
+.box{background:var(--grey-100);border-radius:12px;padding:14px;margin-top:12px;font-size:14px;white-space:pre-wrap}
+.fee{display:flex;justify-content:space-between;align-items:center;background:var(--blue-50);border-radius:12px;padding:14px;margin-top:16px}
+.fee b{color:var(--blue-500);font-size:18px;font-variant-numeric:tabular-nums}
+.empty{text-align:center;color:var(--grey-500);padding:40px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:12px 8px;border-bottom:1px solid var(--grey-200);text-align:left}
+th{background:var(--grey-100);font-weight:600;color:var(--grey-700)}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+tr.total td{background:var(--blue-50);color:var(--blue-500);font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.stat{background:var(--white);border:1px solid var(--grey-200);border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--grey-900);color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:30}
+.toast.show{opacity:1}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,23,51,.3);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.sheet-bg.show{display:flex}
+.sheet{background:var(--white);width:100%;max-width:720px;border-radius:24px 24px 0 0;padding:24px 20px 28px}
+.loading{position:fixed;top:0;left:0;right:0;height:3px;background:var(--blue-500);transform-origin:left;animation:load 1s infinite;display:none;z-index:40}
+.loading.show{display:block}
+@keyframes load{0%{transform:scaleX(0)}100%{transform:scaleX(1);opacity:.3}}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.pcard{background:var(--white);border:1px solid var(--grey-200);border-radius:16px;padding:16px}
+.pcard.on{border-color:var(--blue-500)}
+.pcard .big{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;margin:4px 0 8px}
+.pcard dl{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;margin:0;font-size:13px}
+.pcard dt{color:var(--grey-600)}
+.pcard dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;color:var(--grey-800)}
+.bars{display:grid;gap:12px}
+.bar-row{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:8px;font-size:13px}
+.bar-track{display:flex;align-items:center;gap:8px;min-width:0}
+.bar{height:20px;background:var(--blue-500);border-radius:0 4px 4px 0;min-width:2px}
+.bar-val{color:var(--grey-800);font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+@media(max-width:480px){.row{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.tab{font-size:13px}.pgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="loading" id="loading"></div>
+<div class="wrap">
+  <span class="tag" id="modeTag"></span>
+  <h1 style="margin-top:12px">시설관리 업무현황</h1>
+  <p class="sub" style="margin:0 0 16px">신청부터 작업 보고, 정산 확인까지 숙소별로 나눠서 관리해요.</p>
+
+  <div class="chips" id="propChips"></div>
+  <div class="tabs">
+    <button class="tab on" data-tab="request">출장 신청</button>
+    <button class="tab" data-tab="worker">작업자 화면</button>
+    <button class="tab" data-tab="review">보고 확인</button>
+    <button class="tab" data-tab="settle">정산표</button>
+    <button class="tab" data-tab="stats">통계</button>
+  </div>
+  <main id="view"><div class="empty">불러오는 중이에요</div></main>
+</div>
+
+<div class="sheet-bg" id="msgSheet">
+  <div class="sheet">
+    <h2>담당자에게 보낼 메시지</h2>
+    <div class="box" id="msgText" style="margin-top:0"></div>
+    <div class="btns"><button class="btn primary" id="msgCopy" style="flex:1">복사하기</button><button class="btn" id="msgClose">닫기</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const CATEGORIES = ['전기·조명', '수도·배관', '냉난방', '보일러·온수', '도어락·보안', '가구·집기', '가전', '청소·방역', '기타'];
+const URGENCY = ['일반', '빠르게(3일 내)', '긴급(오늘)'];
+const DEMO_KEY = 'facility-ops-demo-v3';
+// 체험 모드용 공휴일. 실제 앱은 시트의 '공휴일' 탭을 읽어요.
+const DEMO_HOLIDAYS = ['2026-01-01', '2026-02-16', '2026-02-17', '2026-02-18', '2026-03-01', '2026-03-02', '2026-05-01', '2026-05-05',
+  '2026-05-24', '2026-05-25', '2026-06-03', '2026-06-06', '2026-07-17', '2026-08-15', '2026-08-17', '2026-09-24', '2026-09-25',
+  '2026-09-26', '2026-10-03', '2026-10-05', '2026-10-09', '2026-12-25', '2027-01-01', '2027-02-06', '2027-02-07', '2027-02-08',
+  '2027-02-09', '2027-03-01', '2027-05-01', '2027-05-03', '2027-05-05', '2027-05-13', '2027-06-06', '2027-07-17', '2027-07-19',
+  '2027-08-15', '2027-08-16', '2027-09-14', '2027-09-15', '2027-09-16', '2027-10-03', '2027-10-04', '2027-10-09', '2027-10-11',
+  '2027-12-25', '2027-12-27'];
+
+// 시트와 데이터를 주고받는 Apps Script 주소
+const API_URL = 'https://script.google.com/macros/s/AKfycbxVa023_lZCGJNHsSTX-7h8yIAG74Ybt-xgCkJbaGS4qO7HgFAj1CQv8jaapMXrANqm/exec';
+// Apps Script 안에서 열리면 google.script.run으로, 웹(깃허브 페이지)에서 열리면 API_URL로 시트에 저장해요.
+// 파일로 열거나 주소 끝에 ?demo를 붙이면 이 기기에만 저장하는 체험 모드로 동작해요.
+const isGas = typeof google !== 'undefined' && google.script && google.script.run;
+const isLive = isGas || (location.protocol === 'https:' && !/[?&]demo\b/.test(location.search));
+
+let data = { properties: [], rates: { weekday: 50000, special: 70000 }, holidays: [], items: [], sheetUrl: '' };
+let currentProp = 'all';
+let currentTab = 'request';
+let settleMonth = todayStr().slice(0, 7);
+let statsRange = 'year';
+
+function todayStr() {
+  const t = new Date();
+  return new Date(t.getTime() - t.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+const won = n => (Number(n) || 0).toLocaleString('ko-KR') + '원';
+const isWeekend = s => { if (!s) return false; const d = new Date(s + 'T00:00:00').getDay(); return d === 0 || d === 6; };
+const isOffDay = s => isWeekend(s) || (data.holidays || []).includes(s);
+const feeFor = (holiday, night) => (holiday || night) ? data.rates.special : data.rates.weekday;
+const surchargeText = (visitDate, holiday, night) =>
+  [holiday ? (isWeekend(visitDate) ? '주말' : '공휴일') : '', night ? '야간 긴급' : ''].filter(Boolean).join(', ');
+const hasOffDay = it => /주말|공휴일/.test(it.surcharge || '');
+const hasNight = it => /야간/.test(it.surcharge || '');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const find = id => data.items.find(i => i.id === Number(id));
+const visibleItems = () => data.items.filter(i => currentProp === 'all' || i.prop === currentProp);
+
+// ---------- 서버 연결 ----------
+function call(action, payload) {
+  document.getElementById('loading').classList.add('show');
+  const done = () => document.getElementById('loading').classList.remove('show');
+  const fail = err => { done(); toast(err.message || '저장하지 못했어요'); throw err; };
+  if (isGas) {
+    return new Promise((resolve, reject) => {
+      google.script.run
+        .withSuccessHandler(res => { done(); data = res; resolve(res); })
+        .withFailureHandler(err => { try { fail(err); } catch (e) { reject(e); } })
+        .api(action, payload);
+    });
+  }
+  if (isLive) {
+    // text/plain으로 보내야 사전 요청(CORS preflight) 없이 Apps Script에 닿아요. 구글 쿠키는 보내지 않아요.
+    return fetch(API_URL, {
+      method: 'POST', credentials: 'omit', redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action, payload: payload || {} }),
+    })
+      .then(r => { if (!r.ok) throw new Error('서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.'); return r.json(); })
+      .then(res => { if (!res.ok) throw new Error(res.error); done(); data = res.data; return data; })
+      .catch(fail);
+  }
+  demoApi(action, payload || {}); done();
+  return Promise.resolve(data);
+}
+
+function demoApi(action, p) {
+  if (!data.properties.length) {
+    const saved = JSON.parse(localStorage.getItem(DEMO_KEY) || 'null');
+    data = saved || {
+      properties: ['익스테이 동대문 4층', '익스테이 맨션 충무로', '어나더하우스 5층', '스테이어보드 서교동'],
+      rates: { weekday: 50000, special: 70000 }, holidays: DEMO_HOLIDAYS, items: [], sheetUrl: '',
+    };
+  }
+  const it = p.id ? find(p.id) : null;
+  const t = todayStr();
+  if (action === 'create') {
+    const id = data.items.reduce((m, i) => Math.max(m, i.id), 0) + 1;
+    data.items.push({ id, createdAt: t, prop: p.prop, room: p.room, category: p.category, urgency: p.urgency, wishDate: p.wishDate,
+      desc: p.desc, photos: p.photos || [], status: '접수', visitDate: '', surcharge: '', labor: 0, material: 0, materialNote: '',
+      note: '', reportPhotos: [], reportedAt: '', reworkReason: '', approvedAt: '' });
+  } else if (action === 'schedule') { it.visitDate = p.visitDate; it.status = '일정 확정'; }
+  else if (action === 'report') {
+    Object.assign(it, { visitDate: p.visitDate, surcharge: surchargeText(p.visitDate, p.holiday, p.night), labor: feeFor(p.holiday, p.night), material: Number(p.material) || 0,
+      materialNote: p.materialNote, note: p.note, reportedAt: t, reworkReason: '', status: '보고 도착' });
+    if (p.photos.length) it.reportPhotos = p.photos;
+  }
+  else if (action === 'approve') { it.status = '확인 완료'; it.approvedAt = t; }
+  else if (action === 'rework') { it.status = '재작업 요청'; it.reworkReason = p.reason; }
+  else if (action === 'cancel') data.items = data.items.filter(i => i.id !== it.id);
+  try { localStorage.setItem(DEMO_KEY, JSON.stringify(data)); } catch (e) { toast('저장 공간이 부족해요. 사진 수를 줄여 주세요.'); }
+}
+
+// 사진은 긴 변 1280px JPEG로 줄여서 보내요
+function readPhotos(input) {
+  return Promise.all([...(input?.files || [])].slice(0, 4).map(file => new Promise(res => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, 1280 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = img.width * scale; c.height = img.height * scale;
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      res(c.toDataURL('image/jpeg', 0.75));
+    };
+    img.onerror = () => res(null);
+    img.src = URL.createObjectURL(file);
+  }))).then(a => a.filter(Boolean));
+}
+function photosHtml(arr) {
+  if (!arr || !arr.length) return '';
+  return `<div class="photos">${arr.map((src, i) => {
+    const id = (String(src).match(/\/d\/([\w-]+)/) || [])[1];
+    const thumb = src.startsWith('data:') ? src : (id ? `https://drive.google.com/thumbnail?id=${id}&sz=w200` : '');
+    return `<a href="${esc(src.startsWith('data:') ? '#' : src)}" target="_blank" rel="noopener" style="background-image:url('${esc(thumb)}')">${thumb ? '' : '사진 ' + (i + 1)}</a>`;
+  }).join('')}</div>`;
+}
+
+// ---------- 카톡 메시지 ----------
+function message(item, kind) {
+  const head = `[${item.prop}] ${item.room} · ${item.category}`;
+  if (kind === 'request') return `${head}\n긴급도: ${item.urgency}\n희망일: ${item.wishDate}\n내용: ${item.desc}\n\n방문 가능한 날짜 알려 주세요.`;
+  if (kind === 'schedule') return `${head}\n방문일 ${item.visitDate}로 확정했어요.`;
+  if (kind === 'rework') return `${head}\n재작업 요청드려요.\n사유: ${item.reworkReason}`;
+  if (kind === 'report') return `${head}\n작업 완료 보고드려요. (방문 ${item.visitDate}${item.surcharge ? ', ' + item.surcharge : ''})\n${item.note}\n인건비 ${won(item.labor)} / 자재비(카드) ${won(item.material)}${item.materialNote ? ` · ${item.materialNote}` : ''}`;
+  if (kind === 'approved') return `${head}\n작업 확인했어요. 인건비 ${won(item.labor)} 정산에 반영할게요. 감사합니다.`;
+}
+function showMessage(text) {
+  document.getElementById('msgText').textContent = text;
+  document.getElementById('msgSheet').classList.add('show');
+}
+// Apps Script 화면은 iframe 안이라 클립보드 API가 막힐 수 있어서, 버튼을 누른 순간 execCommand부터 시도해요
+function copyText(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) {}
+  ta.remove();
+  if (ok) return toast('복사했어요. 카톡에 붙여 넣으세요.');
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text)
+      .then(() => toast('복사했어요. 카톡에 붙여 넣으세요.'))
+      .catch(() => toast('복사하지 못했어요. 글을 길게 눌러 복사해 주세요.'));
+  } else toast('복사하지 못했어요. 글을 길게 눌러 복사해 주세요.');
+}
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function itemHead(item) {
+  const cls = item.status === '재작업 요청' ? 'red' : (item.status === '보고 도착' ? 'blue' : '');
+  return `<div class="head">
+    <div><span class="caption">${esc(item.prop)}</span>
+      <div class="title">${esc(item.room)} · ${esc(item.category)}</div>
+      <div class="meta">${esc(item.urgency)} · 희망일 ${esc(item.wishDate)}${item.visitDate ? ` · 방문 ${esc(item.visitDate)}` : ''}</div></div>
+    <span class="tag ${cls}">${esc(item.status)}</span></div>
+    <div class="box">${esc(item.desc)}</div>${photosHtml(item.photos)}`;
+}
+
+// ---------- 출장 신청 ----------
+function renderRequest() {
+  const list = visibleItems().filter(i => i.status === '접수').sort((a, b) => b.id - a.id);
+  return `<div class="card"><h2>새 출장 신청</h2>
+    <form id="reqForm">
+      <label>숙소</label>
+      <select name="prop" required><option value="">숙소를 골라 주세요</option>
+        ${data.properties.map(p => `<option ${p === currentProp ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>
+      <div class="row">
+        <div><label>호실·위치</label><input name="room" placeholder="예: 402호, 공용 복도" required></div>
+        <div><label>분류</label><select name="category">${CATEGORIES.map(c => `<option>${c}</option>`).join('')}</select></div>
+      </div>
+      <div class="row">
+        <div><label>긴급도</label><select name="urgency">${URGENCY.map(u => `<option>${u}</option>`).join('')}</select></div>
+        <div><label>희망 방문일</label><input type="date" name="wishDate" value="${todayStr()}" required></div>
+      </div>
+      <label>내용</label><textarea name="desc" placeholder="증상과 게스트 체크인 일정을 적어 주세요" required></textarea>
+      <label>사진 (최대 4장)</label><input type="file" name="photos" accept="image/*" multiple>
+      <button class="btn primary block" type="submit">신청하기</button>
+    </form></div>
+    <h2 style="margin-top:32px">대기 중인 신청 ${list.length}건</h2>
+    ${list.length ? list.map(i => `<div class="card">${itemHead(i)}
+      <div class="btns"><button class="btn sm" data-msg="${i.id}" data-kind="request">메시지 보기</button>
+      <button class="btn sm" data-cancel="${i.id}">신청 취소</button></div></div>`).join('') : '<div class="empty">대기 중인 신청이 없어요</div>'}`;
+}
+
+// ---------- 작업자 화면 ----------
+function renderWorker() {
+  const list = visibleItems().filter(i => ['접수', '일정 확정', '재작업 요청'].includes(i.status))
+    .sort((a, b) => (a.visitDate || a.wishDate).localeCompare(b.visitDate || b.wishDate));
+  const rule = `<p class="caption" style="margin:0 0 12px">인건비: 평일 ${won(data.rates.weekday)} · 토·일·공휴일이나 야간 긴급 ${won(data.rates.special)}</p>`;
+  if (!list.length) return rule + '<div class="empty">처리할 작업이 없어요</div>';
+  return rule + list.map(i => {
+    const visit = i.visitDate || todayStr();
+    const holiday = i.surcharge ? hasOffDay(i) : isOffDay(visit);
+    const night = hasNight(i);
+    return `<div class="card">${itemHead(i)}
+    ${i.status === '재작업 요청' ? `<div class="box"><b>재작업 사유</b>\n${esc(i.reworkReason)}</div>` : ''}
+    ${i.status === '접수' ? `
+      <div class="row" style="align-items:end"><div><label>방문 예정일</label><input type="date" id="visit-${i.id}" value="${esc(i.wishDate)}"></div>
+      <button class="btn primary" data-schedule="${i.id}">일정 확정하기</button></div>` : `
+      <form data-report="${i.id}">
+        <label>실제 방문일</label><input type="date" name="visitDate" value="${esc(visit)}" required>
+        <div class="row" style="margin-top:12px">
+          <label class="check" style="margin:0"><input type="checkbox" name="holiday" ${holiday ? 'checked' : ''}>주말·공휴일</label>
+          <label class="check" style="margin:0"><input type="checkbox" name="night" ${night ? 'checked' : ''}>야간 긴급 출동</label>
+        </div>
+        <div class="fee"><span>인건비</span><b data-fee>${won(feeFor(holiday, night))}</b></div>
+        <label>작업 내용</label><textarea name="note" required placeholder="무엇을 했는지 적어 주세요">${esc(i.note)}</textarea>
+        <div class="row">
+          <div><label>자재비 (카드 결제)</label><input type="number" name="material" min="0" step="100" value="${i.material || 0}"></div>
+          <div><label>구입처·품목</label><input name="materialNote" placeholder="예: 다이소 배터리 4개" value="${esc(i.materialNote)}"></div>
+        </div>
+        <label>작업 후 사진·영수증</label><input type="file" name="photos" accept="image/*" multiple>
+        <button class="btn primary block" type="submit">작업 완료 보고하기</button>
+      </form>`}
+  </div>`;
+  }).join('');
+}
+
+// ---------- 보고 확인 ----------
+function renderReview() {
+  const list = visibleItems().filter(i => i.status === '보고 도착');
+  const done = visibleItems().filter(i => i.status === '확인 완료').sort((a, b) => String(b.approvedAt).localeCompare(String(a.approvedAt))).slice(0, 5);
+  return `<h2>확인할 보고 ${list.length}건</h2>
+    ${list.length ? list.map(i => `<div class="card">${itemHead(i)}
+      <div class="box"><b>작업 보고</b> · ${esc(i.reportedAt)} · 방문 ${esc(i.visitDate)}${i.surcharge ? ' · ' + esc(i.surcharge) : ''}\n${esc(i.note)}</div>
+      ${photosHtml(i.reportPhotos)}
+      <table style="margin-top:12px">
+        <tr><td>인건비 (${esc(i.surcharge || '평일')})</td><td class="r">${won(i.labor)}</td></tr>
+        <tr><td>자재비 (카드)${i.materialNote ? `<br><span class="meta">${esc(i.materialNote)}</span>` : ''}</td><td class="r">${won(i.material)}</td></tr></table>
+      <div class="btns"><button class="btn primary" data-approve="${i.id}">확인 완료</button>
+        <button class="btn" data-rework="${i.id}">재작업 요청</button>
+        <button class="btn" data-msg="${i.id}" data-kind="report">보고 메시지 보기</button></div>
+    </div>`).join('') : '<div class="empty">새로 도착한 보고가 없어요</div>'}
+    ${done.length ? `<h2 style="margin-top:32px">최근 확인 완료</h2>${done.map(i => `<div class="card"><div class="head"><div>
+      <span class="caption">${esc(i.prop)}</span><div class="title">${esc(i.room)} · ${esc(i.category)}</div>
+      <div class="meta">방문 ${esc(i.visitDate)} · 인건비 ${won(i.labor)} · 자재비 ${won(i.material)}</div></div><span class="tag">확인 완료</span></div></div>`).join('')}` : ''}`;
+}
+
+// ---------- 정산표 ----------
+function renderSettle() {
+  const count = s => visibleItems().filter(i => i.status === s).length;
+  const scoped = visibleItems().filter(i => i.status === '확인 완료' && String(i.visitDate).startsWith(settleMonth));
+  const props = currentProp === 'all' ? data.properties : [currentProp];
+  const rows = props.map(p => {
+    const its = scoped.filter(i => i.prop === p);
+    return { p, n: its.length, labor: its.reduce((a, i) => a + i.labor, 0), material: its.reduce((a, i) => a + i.material, 0) };
+  });
+  const T = rows.reduce((a, r) => ({ n: a.n + r.n, labor: a.labor + r.labor, material: a.material + r.material }), { n: 0, labor: 0, material: 0 });
+  return `<div class="stats">
+      <div class="stat"><b>${count('접수')}</b><span class="caption">접수</span></div>
+      <div class="stat"><b>${count('일정 확정') + count('재작업 요청')}</b><span class="caption">진행 중</span></div>
+      <div class="stat"><b>${count('보고 도착')}</b><span class="caption">확인 대기</span></div>
+      <div class="stat"><b>${count('확인 완료')}</b><span class="caption">확인 완료</span></div></div>
+    <div class="card"><div class="head" style="align-items:center;margin-bottom:12px"><h2 style="margin:0">숙소별 정산</h2>
+      <input type="month" id="settleMonth" value="${settleMonth}" style="width:auto"></div>
+      <table><tr><th>숙소</th><th class="r">건수</th><th class="r">인건비</th><th class="r">자재비(카드)</th></tr>
+        ${rows.map(r => `<tr><td>${esc(r.p)}</td><td class="r">${r.n}</td><td class="r">${won(r.labor)}</td><td class="r">${won(r.material)}</td></tr>`).join('')}
+        <tr class="total"><td>합계</td><td class="r">${T.n}</td><td class="r">${won(T.labor)}</td><td class="r">${won(T.material)}</td></tr></table>
+      <p class="caption" style="margin:12px 0 0">인건비는 담당자에게 지급할 금액이고, 자재비는 카드로 이미 결제한 금액이에요. 방문일 기준이에요.</p>
+      ${data.sheetUrl ? `<div class="btns"><a class="btn" href="${esc(data.sheetUrl)}" target="_blank" rel="noopener">구글 시트에서 보기</a></div>` : ''}</div>
+    <h2 style="margin-top:32px">상세 내역</h2>
+    ${scoped.length ? `<div class="card" style="padding:8px 12px"><table>
+      <tr><th>방문일</th><th>숙소·위치</th><th class="r">인건비</th><th class="r">자재비</th></tr>
+      ${scoped.sort((a, b) => a.visitDate.localeCompare(b.visitDate)).map(i => `<tr><td class="num">${esc(i.visitDate.slice(5))}${i.surcharge ? `<br><span class="meta">${esc(i.surcharge)}</span>` : ''}</td><td>${esc(i.prop)}<br><span class="meta">${esc(i.room)} · ${esc(i.category)}</span></td><td class="r">${won(i.labor)}</td><td class="r">${won(i.material)}</td></tr>`).join('')}
+    </table></div>` : '<div class="empty">이 달에 확인 완료된 작업이 없어요</div>'}`;
+}
+
+// ---------- 통계 ----------
+// 신청 건수는 접수일, 비용·완료는 정산표와 같이 '확인 완료' 건의 방문일 기준이에요
+const RANGES = { month: '이번 달', '3m': '최근 3개월', year: '올해', all: '전체' };
+const ym = back => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - back); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
+const shortName = p => (String(p).match(/동대문|충무로|서교동/) || [])[0] || String(p).replace(/\s*\d+층$/, '');
+const daysBetween = (a, b) => (new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000;
+
+function renderStats() {
+  const start = { month: ym(0) + '-01', '3m': ym(2) + '-01', year: todayStr().slice(0, 4) + '-01-01', all: '' }[statsRange];
+  const inRange = s => !!s && String(s) >= start;
+  const sum = (arr, k) => arr.reduce((a, i) => a + (Number(i[k]) || 0), 0);
+  const summarize = its => {
+    const done = its.filter(i => i.status === '확인 완료' && inRange(i.visitDate));
+    const days = done.filter(i => i.createdAt && i.approvedAt).map(i => daysBetween(i.createdAt, i.approvedAt));
+    const cats = {};
+    its.filter(i => inRange(i.createdAt)).forEach(i => { cats[i.category] = (cats[i.category] || 0) + 1; });
+    const top = Object.entries(cats).sort((a, b) => b[1] - a[1])[0];
+    return {
+      requested: its.filter(i => inRange(i.createdAt)).length,
+      open: its.filter(i => i.status !== '확인 완료').length,
+      done: done.length,
+      labor: sum(done, 'labor'), material: sum(done, 'material'),
+      surcharge: done.filter(i => i.surcharge).length,
+      avgDays: days.length ? Math.round(days.reduce((a, b) => a + b, 0) / days.length * 10) / 10 : null,
+      top: top ? `${top[0]} ${top[1]}건` : '-',
+    };
+  };
+  const props = data.properties.map(p => ({ p, ...summarize(data.items.filter(i => i.prop === p)) }));
+  const T = summarize(data.items);
+  const maxCost = Math.max(1, ...props.map(r => r.labor + r.material));
+
+  // 월별 추이: 최근 6개월, 숙소별 비용 합계(인건비+자재비)
+  const months = [5, 4, 3, 2, 1, 0].map(ym);
+  const monthCost = (p, m) => {
+    const its = data.items.filter(i => i.prop === p && i.status === '확인 완료' && String(i.visitDate).startsWith(m));
+    return sum(its, 'labor') + sum(its, 'material');
+  };
+
+  // 분류별 신청 건수: 어느 숙소에서 무엇이 자주 생기는지
+  const scopedReq = data.items.filter(i => inRange(i.createdAt));
+  const catRows = CATEGORIES.map(c => ({ c, n: data.properties.map(p => scopedReq.filter(i => i.prop === p && i.category === c).length) }))
+    .filter(r => r.n.some(Boolean));
+
+  return `<div class="chips" style="margin-bottom:8px">${Object.entries(RANGES).map(([k, v]) =>
+      `<button class="chip ${statsRange === k ? 'on' : ''}" data-range="${k}">${v}</button>`).join('')}</div>
+    <div class="stats">
+      <div class="stat"><b>${T.requested}</b><span class="caption">신청</span></div>
+      <div class="stat"><b>${T.done}</b><span class="caption">확인 완료</span></div>
+      <div class="stat"><b>${T.open}</b><span class="caption">지금 진행 중</span></div>
+      <div class="stat"><b>${T.avgDays ?? '-'}</b><span class="caption">평균 처리일</span></div></div>
+
+    <h2 style="margin-top:24px">숙소별 한눈에 보기</h2>
+    <div class="pgrid">${props.map(r => `<div class="pcard ${currentProp === r.p ? 'on' : ''}">
+      <span class="caption">${esc(r.p)}</span>
+      <div class="big">${won(r.labor + r.material)}</div>
+      <dl><dt>신청</dt><dd>${r.requested}건</dd>
+        <dt>확인 완료</dt><dd>${r.done}건</dd>
+        <dt>지금 진행 중</dt><dd>${r.open}건</dd>
+        <dt>인건비</dt><dd>${won(r.labor)}</dd>
+        <dt>자재비(카드)</dt><dd>${won(r.material)}</dd>
+        <dt>할증 출동</dt><dd>${r.surcharge}건</dd>
+        <dt>평균 처리일</dt><dd>${r.avgDays ?? '-'}${r.avgDays !== null ? '일' : ''}</dd>
+        <dt>많은 분류</dt><dd>${esc(r.top)}</dd></dl></div>`).join('')}</div>
+
+    <div class="card"><h2>숙소별 비용 비교</h2>
+      <div class="bars">${props.map(r => {
+        const cost = r.labor + r.material;
+        return `<div class="bar-row" title="${esc(r.p)} · 인건비 ${won(r.labor)} · 자재비 ${won(r.material)}">
+          <span>${esc(shortName(r.p))}</span>
+          <div class="bar-track"><div class="bar" style="width:${Math.round(cost / maxCost * 75)}%"></div><span class="bar-val">${won(cost)}</span></div></div>`;
+      }).join('')}</div>
+      <p class="caption" style="margin:12px 0 0">인건비와 자재비를 더한 금액이에요. 막대에 손가락을 올리면 나눠서 보여 줘요.</p></div>
+
+    <div class="card"><h2>월별 비용 추이 <span class="caption">최근 6개월</span></h2>
+      <div class="scroll"><table>
+        <tr><th>월</th>${data.properties.map(p => `<th class="r">${esc(shortName(p))}</th>`).join('')}<th class="r">합계</th></tr>
+        ${months.map(m => {
+          const v = data.properties.map(p => monthCost(p, m));
+          return `<tr><td class="num">${Number(m.slice(5))}월</td>${v.map(x => `<td class="r">${x ? won(x) : '-'}</td>`).join('')}<td class="r"><b>${won(v.reduce((a, b) => a + b, 0))}</b></td></tr>`;
+        }).join('')}
+      </table></div></div>
+
+    <div class="card"><h2>분류별 신청 건수</h2>
+      ${catRows.length ? `<div class="scroll"><table>
+        <tr><th>분류</th>${data.properties.map(p => `<th class="r">${esc(shortName(p))}</th>`).join('')}<th class="r">합계</th></tr>
+        ${catRows.map(r => `<tr><td>${esc(r.c)}</td>${r.n.map(x => `<td class="r">${x || '-'}</td>`).join('')}<td class="r"><b>${r.n.reduce((a, b) => a + b, 0)}</b></td></tr>`).join('')}
+      </table></div>` : '<div class="empty">이 기간에 들어온 신청이 없어요</div>'}</div>
+    <p class="caption">신청 건수는 접수일, 비용·확인 완료·평균 처리일은 확인 완료된 건의 방문일 기준이에요. 평균 처리일은 접수부터 확인 완료까지 걸린 날이에요.</p>`;
+}
+
+// ---------- 화면 그리기 ----------
+function render() {
+  document.getElementById('modeTag').textContent = isLive ? '구글 시트와 연결돼 있어요' : '체험 모드 · 이 기기에만 저장돼요';
+  document.getElementById('modeTag').className = 'tag' + (isLive ? ' blue' : '');
+  const open = p => data.items.filter(i => (p === 'all' || i.prop === p) && i.status !== '확인 완료').length;
+  document.getElementById('propChips').innerHTML = ['all', ...data.properties]
+    .map(p => `<button class="chip ${currentProp === p ? 'on' : ''}" data-prop="${esc(p)}">${p === 'all' ? '전체' : esc(p)} <span class="num">${open(p)}</span></button>`).join('');
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === currentTab));
+  document.getElementById('view').innerHTML =
+    { request: renderRequest, worker: renderWorker, review: renderReview, settle: renderSettle, stats: renderStats }[currentTab]();
+}
+
+async function run(action, payload, msgKind, okText) {
+  try {
+    await call(action, payload);
+    render();
+    if (msgKind) {
+      const it = payload.id ? find(payload.id) : data.items.reduce((a, b) => (b.id > a.id ? b : a));
+      if (it) showMessage(message(it, msgKind));
+    } else if (okText) toast(okText);
+  } catch (e) { /* call()에서 안내했어요 */ }
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (b.id === 'msgCopy') copyText(document.getElementById('msgText').textContent);
+  else if (b.id === 'msgClose') document.getElementById('msgSheet').classList.remove('show');
+  else if (d.prop) { currentProp = d.prop; render(); }
+  else if (d.tab) { currentTab = d.tab; render(); }
+  else if (d.range) { statsRange = d.range; render(); }
+  else if (d.msg) showMessage(message(find(d.msg), d.kind));
+  else if (d.cancel) { if (confirm('이 신청을 취소할까요?')) run('cancel', { id: Number(d.cancel) }, null, '신청을 취소했어요'); }
+  else if (d.schedule) run('schedule', { id: Number(d.schedule), visitDate: document.getElementById('visit-' + d.schedule).value }, 'schedule');
+  else if (d.approve) run('approve', { id: Number(d.approve) }, 'approved');
+  else if (d.rework) {
+    const reason = prompt('재작업 사유를 적어 주세요'); if (!reason) return;
+    run('rework', { id: Number(d.rework), reason }, 'rework');
+  }
+});
+
+document.getElementById('msgSheet').addEventListener('click', e => { if (e.target.id === 'msgSheet') e.target.classList.remove('show'); });
+
+// 방문일·야간 여부가 바뀌면 인건비를 바로 다시 보여 줘요
+document.addEventListener('change', e => {
+  if (e.target.id === 'settleMonth') { settleMonth = e.target.value; render(); return; }
+  const f = e.target.closest('form[data-report]');
+  if (!f) return;
+  // 방문일을 바꾸면 토·일·공휴일 여부를 자동으로 체크해요. 목록에 없는 휴일은 직접 체크하면 돼요.
+  if (e.target.name === 'visitDate') f.elements.holiday.checked = isOffDay(f.elements.visitDate.value);
+  if (['visitDate', 'holiday', 'night'].includes(e.target.name)) {
+    f.querySelector('[data-fee]').textContent = won(feeFor(f.elements.holiday.checked, f.elements.night.checked));
+  }
+});
+
+document.addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, fd = new FormData(f);
+  const btn = f.querySelector('button[type=submit]'); btn.disabled = true;
+  try {
+    if (f.id === 'reqForm') {
+      await run('create', {
+        prop: fd.get('prop'), room: fd.get('room').trim(), category: fd.get('category'), urgency: fd.get('urgency'),
+        wishDate: fd.get('wishDate'), desc: fd.get('desc').trim(), photos: await readPhotos(f.elements.photos),
+      }, 'request');
+    } else if (f.dataset.report) {
+      await run('report', {
+        id: Number(f.dataset.report), visitDate: fd.get('visitDate'), holiday: !!fd.get('holiday'), night: !!fd.get('night'),
+        note: fd.get('note').trim(), material: Number(fd.get('material')) || 0, materialNote: fd.get('materialNote').trim(),
+        photos: await readPhotos(f.elements.photos),
+      }, 'report');
+    }
+  } finally { if (document.body.contains(btn)) btn.disabled = false; }
+});
+
+call('load').then(render).catch(() => {
+  document.getElementById('view').innerHTML = '<div class="empty">데이터를 불러오지 못했어요.<br><button class="btn" style="margin-top:12px" onclick="location.reload()">다시 불러오기</button></div>';
+});
+</script>
+</body>
+</html>
