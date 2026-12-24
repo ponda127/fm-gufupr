@@ -135,6 +135,11 @@ const URGENCY = ['일반', '빠르게(3일 내)', '긴급(오늘)'];
 // 방문 시간대. 밤 8시~다음 날 오전 8시는 야간이라 야간 수당이 붙어요.
 const SLOTS = ['오전 8~11시', '오전 11시~오후 2시', '오후 2~5시', '오후 5~8시', '야간 (밤 8시~다음 날 8시)'];
 const isNightSlot = s => /^야간/.test(s || '');
+const isWeekend = s => { if (!s) return false; const d = new Date(s + 'T00:00:00').getDay(); return d === 0 || d === 6; };
+const isHoliday = s => !!s && (data.holidays || []).includes(s);
+// 야간·주말·공휴일 방문은 시간과 상관없이 1건당 수당(단가 B6)이에요
+const surchargeOf = (slot, date) => [isNightSlot(slot) ? '야간' : '', isWeekend(date) ? '주말' : (isHoliday(date) ? '공휴일' : '')].filter(Boolean).join(', ');
+const isSpecial = (slot, date) => !!surchargeOf(slot, date);
 // 요청 구분: 정기 방문(월 기본 지급에 포함) · 추가 요청(시간당) · 건별 방문(어보드처럼 정기 방문이 없는 숙소)
 const T_REGULAR = '정기 방문', T_EXTRA = '추가 요청', T_VISIT = '건별 방문';
 const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
@@ -146,6 +151,13 @@ const DEMO_PROPS = {
   '스테이어보드 서교동': { day: '', pay: '건별' },
 };
 const DEMO_RATES = { base: 200000, hourly: 15000, perVisit: 50000, perVisitHours: 3, night: 70000 };
+// 체험 모드용 공휴일. 실제 앱은 시트의 '공휴일' 탭을 읽어요.
+const DEMO_HOLIDAYS = ['2026-01-01', '2026-02-16', '2026-02-17', '2026-02-18', '2026-03-01', '2026-03-02', '2026-05-01', '2026-05-05',
+  '2026-05-24', '2026-05-25', '2026-06-03', '2026-06-06', '2026-07-17', '2026-08-15', '2026-08-17', '2026-09-24', '2026-09-25',
+  '2026-09-26', '2026-10-03', '2026-10-05', '2026-10-09', '2026-12-25', '2027-01-01', '2027-02-06', '2027-02-07', '2027-02-08',
+  '2027-02-09', '2027-03-01', '2027-05-01', '2027-05-03', '2027-05-05', '2027-05-13', '2027-06-06', '2027-07-17', '2027-07-19',
+  '2027-08-15', '2027-08-16', '2027-09-14', '2027-09-15', '2027-09-16', '2027-10-03', '2027-10-04', '2027-10-09', '2027-10-11',
+  '2027-12-25', '2027-12-27'];
 
 // 시트와 데이터를 주고받는 Apps Script 주소
 const API_URL = 'https://script.google.com/macros/s/AKfycbxVa023_lZCGJNHsSTX-7h8yIAG74Ybt-xgCkJbaGS4qO7HgFAj1CQv8jaapMXrANqm/exec';
@@ -154,7 +166,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxVa023_lZCGJNHsSTX-7h8
 const isGas = typeof google !== 'undefined' && google.script && google.script.run;
 const isLive = isGas || (location.protocol === 'https:' && !/[?&]demo\b/.test(location.search));
 
-let data = { properties: [], propInfo: {}, rates: DEMO_RATES, items: [], sheetUrl: '' };
+let data = { properties: [], propInfo: {}, rates: DEMO_RATES, holidays: [], items: [], sheetUrl: '' };
 let currentProp = 'all';
 let currentTab = 'request';
 let settleMonth = todayStr().slice(0, 7);
@@ -183,26 +195,26 @@ function nextRegular(prop) {
 }
 
 // 인건비 계산. 시트에서는 같은 규칙의 수식으로 계산해요(단가 탭 참조).
-function payFor(type, slot, hours) {
+function payFor(type, slot, hours, date) {
   const r = data.rates, h = Number(hours) || 0;
-  if (isNightSlot(slot)) return r.night;
+  if (isSpecial(slot, date)) return r.night;
   if (type === T_EXTRA) return h * r.hourly;
   if (type === T_VISIT) return r.perVisit + Math.max(0, h - r.perVisitHours) * r.hourly;
   return 0;
 }
-function payNote(type, slot, hours) {
+function payNote(type, slot, hours, date) {
   const r = data.rates, h = Number(hours) || 0;
-  if (isNightSlot(slot)) return `야간 수당 ${won(r.night)}`;
+  if (isSpecial(slot, date)) return `${surchargeOf(slot, date)} 수당 ${won(r.night)}`;
   if (type === T_EXTRA) return `${h}시간 × ${won(r.hourly)}`;
   if (type === T_VISIT) return h > r.perVisitHours
     ? `기본 ${r.perVisitHours}시간 ${won(r.perVisit)} + 추가 ${h - r.perVisitHours}시간 × ${won(r.hourly)}`
     : `1건 ${won(r.perVisit)} (${r.perVisitHours}시간 기준)`;
   return `월 기본 지급 ${won(r.base)}에 포함`;
 }
-const feeText = (type, slot, hours) => needsHours(type) || isNightSlot(slot) ? won(payFor(type, slot, hours)) : '기본 포함';
+const feeText = (type, slot, hours, date) => needsHours(type) || isSpecial(slot, date) ? won(payFor(type, slot, hours, date)) : '기본 포함';
 function typeHint(prop, type) {
   const r = data.rates;
-  const night = `밤 8시~다음 날 오전 8시 방문은 야간 수당 ${won(r.night)}이에요.`;
+  const night = `야간(밤 8시~다음 날 8시)·토·일·공휴일 방문은 수당 ${won(r.night)}이에요.`;
   if (!prop) return '숙소를 고르면 지급 기준을 알려 드려요.';
   if (isPerVisit(prop)) return `정기 방문이 없는 숙소라 일이 있을 때 따로 방문해요. 1건 ${won(r.perVisit)}(${r.perVisitHours}시간 기준), 1시간 넘을 때마다 ${won(r.hourly)} 추가예요. ${night}`;
   if (type === T_REGULAR) return `매주 ${info(prop).day}요일 정기 방문 때 처리해요. 월 기본 지급 ${won(r.base)}에 포함돼요.`;
@@ -240,7 +252,7 @@ function call(action, payload) {
 function demoApi(action, p) {
   if (!data.properties.length) {
     const saved = JSON.parse(localStorage.getItem(DEMO_KEY) || 'null');
-    data = saved || { properties: Object.keys(DEMO_PROPS), propInfo: DEMO_PROPS, rates: DEMO_RATES, items: [], sheetUrl: '' };
+    data = saved || { properties: Object.keys(DEMO_PROPS), propInfo: DEMO_PROPS, rates: DEMO_RATES, holidays: DEMO_HOLIDAYS, items: [], sheetUrl: '' };
   }
   const it = p.id ? find(p.id) : null;
   const t = todayStr();
@@ -253,13 +265,13 @@ function demoApi(action, p) {
   } else if (action === 'schedule') { Object.assign(it, { visitDate: p.visitDate, visitSlot: p.visitSlot, status: '일정 확정' }); }
   else if (action === 'report') {
     const hours = needsHours(typeOf(it)) ? Number(p.hours) || 0 : '';
-    Object.assign(it, { visitDate: p.visitDate, visitSlot: p.visitSlot, hours, surcharge: isNightSlot(p.visitSlot) ? '야간' : '',
-      labor: payFor(typeOf(it), p.visitSlot, hours), material: Number(p.material) || 0,
+    Object.assign(it, { visitDate: p.visitDate, visitSlot: p.visitSlot, hours, surcharge: surchargeOf(p.visitSlot, p.visitDate),
+      labor: payFor(typeOf(it), p.visitSlot, hours, p.visitDate), material: Number(p.material) || 0,
       materialNote: p.materialNote, note: p.note, reportedAt: t, reworkReason: '', status: '보고 도착' });
     if (p.photos.length) it.reportPhotos = p.photos;
   }
   else if (action === 'approve') {
-    if (p.hours !== undefined && needsHours(typeOf(it))) { it.hours = Number(p.hours) || 0; it.labor = payFor(typeOf(it), it.visitSlot, it.hours); }
+    if (p.hours !== undefined && needsHours(typeOf(it))) { it.hours = Number(p.hours) || 0; it.labor = payFor(typeOf(it), it.visitSlot, it.hours, it.visitDate); }
     it.status = '확인 완료'; it.approvedAt = t;
   }
   else if (action === 'rework') { it.status = '재작업 요청'; it.reworkReason = p.reason; }
@@ -304,8 +316,8 @@ function message(item, kind) {
   }
   if (kind === 'schedule') return `${head}\n방문 ${when(item.visitDate, item.visitSlot)}로 확정했어요.`;
   if (kind === 'rework') return `${head}\n재작업 요청드려요.\n사유: ${item.reworkReason}`;
-  if (kind === 'report') return `${head}\n작업 완료 보고드려요. (${type} · 방문 ${when(item.visitDate, item.visitSlot)}${hours})\n${item.note}\n인건비 ${feeText(type, item.visitSlot, item.hours)} (${payNote(type, item.visitSlot, item.hours)}) / 자재비(카드) ${won(item.material)}${item.materialNote ? ` · ${item.materialNote}` : ''}`;
-  if (kind === 'approved') return `${head}\n작업 확인했어요.${hours ? ` 작업 시간 ${item.hours}시간으로 인정해요.` : ''} 인건비 ${feeText(type, item.visitSlot, item.hours)} 정산에 반영할게요. 감사합니다.`;
+  if (kind === 'report') return `${head}\n작업 완료 보고드려요. (${type} · 방문 ${when(item.visitDate, item.visitSlot)}${hours})\n${item.note}\n인건비 ${feeText(type, item.visitSlot, item.hours, item.visitDate)} (${payNote(type, item.visitSlot, item.hours, item.visitDate)}) / 자재비(카드) ${won(item.material)}${item.materialNote ? ` · ${item.materialNote}` : ''}`;
+  if (kind === 'approved') return `${head}\n작업 확인했어요.${hours ? ` 작업 시간 ${item.hours}시간으로 인정해요.` : ''} 인건비 ${feeText(type, item.visitSlot, item.hours, item.visitDate)} 정산에 반영할게요. 감사합니다.`;
 }
 function showMessage(text) {
   document.getElementById('msgText').textContent = text;
@@ -402,7 +414,7 @@ function weekPlan() {
     ${rows.map(r => `<div class="plan"><span class="tag">${info(r.p).day}</span>
       <div><b>${esc(r.p)}</b><div class="meta">${esc(dayLabel(r.date))}${r.date === todayStr() ? ' · 오늘' : ''}</div></div>
       <span class="${r.n ? 'tag blue' : 'meta'}">${r.n ? `처리할 일 ${r.n}건` : '요청 없음'}</span></div>`).join('')}
-    <p class="caption" style="margin:12px 0 0">정기 방문은 업장별 월 ${won(data.rates.base)} 기본 지급이에요. 추가 요청은 시간당 ${won(data.rates.hourly)}, 야간은 ${won(data.rates.night)}이에요.</p></div>`;
+    <p class="caption" style="margin:12px 0 0">정기 방문은 업장별 월 ${won(data.rates.base)} 기본 지급이에요. 추가 요청은 시간당 ${won(data.rates.hourly)}, 야간·주말·공휴일은 ${won(data.rates.night)}이에요.</p></div>`;
 }
 
 function renderWorker() {
@@ -427,7 +439,7 @@ function renderWorker() {
           <div><label>방문 시간대</label><select name="visitSlot">${slotOptions(slot)}</select></div>
         </div>
         ${needsHours(type) ? `<label>작업 시간</label><div class="unit"><input type="number" name="hours" min="1" step="1" value="${esc(hours)}" required><span>시간</span></div>` : ''}
-        <div class="fee"><span>인건비</span><b data-fee>${feeText(type, slot, hours)}</b><span class="caption feenote" data-feenote>${esc(payNote(type, slot, hours))}</span></div>
+        <div class="fee"><span>인건비</span><b data-fee>${feeText(type, slot, hours, visit)}</b><span class="caption feenote" data-feenote>${esc(payNote(type, slot, hours, visit))}</span></div>
         <label>작업 내용</label><textarea name="note" required placeholder="무엇을 했는지 적어 주세요">${esc(i.note)}</textarea>
         <div class="row">
           <div><label>자재비 (카드 결제)</label><input type="number" name="material" min="0" step="100" value="${i.material || 0}"></div>
@@ -443,8 +455,9 @@ function syncFee(f) {
   const type = f.dataset.type;
   const slot = f.elements.visitSlot ? f.elements.visitSlot.value : '';
   const hours = f.elements.hours ? f.elements.hours.value : 0;
-  f.querySelector('[data-fee]').textContent = feeText(type, slot, hours);
-  f.querySelector('[data-feenote]').textContent = payNote(type, slot, hours);
+  const date = f.elements.visitDate ? f.elements.visitDate.value : '';
+  f.querySelector('[data-fee]').textContent = feeText(type, slot, hours, date);
+  f.querySelector('[data-feenote]').textContent = payNote(type, slot, hours, date);
 }
 
 // ---------- 보고 확인 ----------
@@ -458,9 +471,9 @@ function renderReview() {
       <div class="box"><b>작업 보고</b> · ${esc(dayLabel(i.reportedAt))} · 방문 ${esc(dayLabel(i.visitDate))} ${esc(i.visitSlot || '')}${needsHours(type) ? ` · ${esc(i.hours)}시간` : ''}\n${esc(i.note)}</div>
       ${photosHtml(i.reportPhotos)}
       <form data-approve="${i.id}" data-type="${esc(type)}">
-        <input type="hidden" name="visitSlot" value="${esc(i.visitSlot || '')}">
-        ${needsHours(type) && !isNightSlot(i.visitSlot) ? `<label>인정할 작업 시간</label><div class="unit"><input type="number" name="hours" min="0" step="1" value="${esc(i.hours)}"><span>시간</span></div>` : ''}
-        <div class="fee"><span>인건비</span><b data-fee>${feeText(type, i.visitSlot, i.hours)}</b><span class="caption feenote" data-feenote>${esc(payNote(type, i.visitSlot, i.hours))}</span></div>
+        <input type="hidden" name="visitSlot" value="${esc(i.visitSlot || '')}"><input type="hidden" name="visitDate" value="${esc(i.visitDate || '')}">
+        ${needsHours(type) && !isSpecial(i.visitSlot, i.visitDate) ? `<label>인정할 작업 시간</label><div class="unit"><input type="number" name="hours" min="0" step="1" value="${esc(i.hours)}"><span>시간</span></div>` : ''}
+        <div class="fee"><span>인건비</span><b data-fee>${feeText(type, i.visitSlot, i.hours, i.visitDate)}</b><span class="caption feenote" data-feenote>${esc(payNote(type, i.visitSlot, i.hours, i.visitDate))}</span></div>
         <table style="margin-top:8px"><tr><td>자재비 (카드)${i.materialNote ? `<br><span class="meta">${esc(i.materialNote)}</span>` : ''}</td><td class="r">${won(i.material)}</td></tr></table>
         <div class="btns"><button class="btn primary" type="submit">확인 완료</button>
           <button class="btn" type="button" data-rework="${i.id}">재작업 요청</button>
@@ -470,15 +483,15 @@ function renderReview() {
     }).join('') : '<div class="empty">새로 도착한 보고가 없어요</div>'}
     ${done.length ? `<h2 style="margin-top:32px">최근 확인 완료</h2>${done.map(i => `<div class="card"><div class="head"><div>
       <span class="caption">${esc(i.prop)}</span><div class="title">${esc(i.room)} · ${esc(i.category)}</div>
-      <div class="meta">${esc(typeOf(i))} · 방문 ${esc(dayLabel(i.visitDate))}${needsHours(typeOf(i)) ? ` · ${esc(i.hours)}시간` : ''} · 인건비 ${feeText(typeOf(i), i.visitSlot, i.hours)} · 자재비 ${won(i.material)}</div></div><span class="tag">확인 완료</span></div></div>`).join('')}` : ''}`;
+      <div class="meta">${esc(typeOf(i))} · 방문 ${esc(dayLabel(i.visitDate))}${needsHours(typeOf(i)) ? ` · ${esc(i.hours)}시간` : ''} · 인건비 ${feeText(typeOf(i), i.visitSlot, i.hours, i.visitDate)} · 자재비 ${won(i.material)}</div></div><span class="tag">확인 완료</span></div></div>`).join('')}` : ''}`;
 }
 
 // ---------- 정산 계산 ----------
 // 업장별 한 달 정산: 기본 지급 + 추가 요청(시간) + 건별 방문 + 야간 수당. 자재비는 따로 봐요.
 function settleFor(p, its) {
   const sum = (a, k) => a.reduce((s, i) => s + (Number(i[k]) || 0), 0);
-  const night = its.filter(i => isNightSlot(i.visitSlot));
-  const day = its.filter(i => !isNightSlot(i.visitSlot));
+  const night = its.filter(i => isSpecial(i.visitSlot, i.visitDate));
+  const day = its.filter(i => !isSpecial(i.visitSlot, i.visitDate));
   const extra = day.filter(i => typeOf(i) === T_EXTRA);
   const visits = day.filter(i => typeOf(i) === T_VISIT);
   const base = isPerVisit(p) ? 0 : data.rates.base;
@@ -514,18 +527,18 @@ function renderSettle() {
         ${line('정기 방문 처리', `${r.regular}건`, !isPerVisit(r.p))}
         ${line('추가 요청', `${r.extraN}건 · ${r.extraH}시간 · ${won(r.extraPay)}`, !isPerVisit(r.p))}
         ${line('건별 방문', `${r.visitN}건 · ${won(r.visitPay)}`, isPerVisit(r.p))}
-        ${line('야간', `${r.nightN}건 · ${won(r.nightPay)}`)}
+        ${line('야간·주말·공휴일', `${r.nightN}건 · ${won(r.nightPay)}`)}
         ${line('자재비(카드)', won(r.material))}</dl></div>`).join('')}</div>
     <div class="card"><table>
       <tr class="total"><td>인건비 합계 (지급할 금액)</td><td class="r">${won(T.labor)}</td></tr>
       <tr><td>자재비 합계 (카드 결제)</td><td class="r">${won(T.material)}</td></tr>
-      <tr><td>추가 요청 시간 · 야간 출동</td><td class="r">${T.extraH}시간 · ${T.nightN}건</td></tr></table>
+      <tr><td>추가 요청 시간 · 야간·휴일 출동</td><td class="r">${T.extraH}시간 · ${T.nightN}건</td></tr></table>
       <p class="caption" style="margin:12px 0 0">방문일 기준, 확인 완료된 건만 합산해요. 기본 지급은 정기 방문 업장마다 매달 붙어요.</p>
       ${data.sheetUrl ? `<div class="btns"><a class="btn" href="${esc(data.sheetUrl)}" target="_blank" rel="noopener">구글 시트에서 보기</a></div>` : ''}</div>
     <h2 style="margin-top:32px">상세 내역</h2>
     ${scoped.length ? `<div class="card" style="padding:8px 12px"><table>
       <tr><th>방문일</th><th>숙소·내용</th><th class="r">인건비</th><th class="r">자재비</th></tr>
-      ${scoped.sort((a, b) => a.visitDate.localeCompare(b.visitDate)).map(i => `<tr><td class="num">${esc(dayLabel(i.visitDate))}${isNightSlot(i.visitSlot) ? '<br><span class="meta">야간</span>' : ''}</td><td>${esc(i.prop)}<br><span class="meta">${esc(i.room)} · ${esc(typeOf(i))}${needsHours(typeOf(i)) ? ` ${esc(i.hours)}시간` : ''}</span></td><td class="r">${feeText(typeOf(i), i.visitSlot, i.hours) === '기본 포함' ? '기본 포함' : won(i.labor)}</td><td class="r">${won(i.material)}</td></tr>`).join('')}
+      ${scoped.sort((a, b) => a.visitDate.localeCompare(b.visitDate)).map(i => `<tr><td class="num">${esc(dayLabel(i.visitDate))}${isSpecial(i.visitSlot, i.visitDate) ? `<br><span class="meta">${esc(surchargeOf(i.visitSlot, i.visitDate))}</span>` : ''}</td><td>${esc(i.prop)}<br><span class="meta">${esc(i.room)} · ${esc(typeOf(i))}${needsHours(typeOf(i)) ? ` ${esc(i.hours)}시간` : ''}</span></td><td class="r">${feeText(typeOf(i), i.visitSlot, i.hours, i.visitDate) === '기본 포함' ? '기본 포함' : won(i.labor)}</td><td class="r">${won(i.material)}</td></tr>`).join('')}
     </table></div>` : '<div class="empty">이 달에 확인 완료된 작업이 없어요</div>'}`;
 }
 
@@ -574,7 +587,7 @@ function renderStats() {
     <div class="stats">
       <div class="stat"><b>${T.requested}</b><span class="caption">신청</span></div>
       <div class="stat"><b>${T.extraH}</b><span class="caption">추가 요청 시간</span></div>
-      <div class="stat"><b>${T.nightN}</b><span class="caption">야간 출동</span></div>
+      <div class="stat"><b>${T.nightN}</b><span class="caption">야간·휴일 출동</span></div>
       <div class="stat"><b>${T.avgDays ?? '-'}</b><span class="caption">평균 처리일</span></div></div>
 
     <h2 style="margin-top:24px">숙소별 한눈에 보기</h2>
@@ -586,7 +599,7 @@ function renderStats() {
         <dt>지금 진행 중</dt><dd>${r.open}건</dd>
         <dt>인건비</dt><dd>${won(r.labor)}</dd>
         ${isPerVisit(r.p) ? `<dt>건별 방문</dt><dd>${r.visitN}건</dd>` : `<dt>기본 지급</dt><dd>${won(r.base)}</dd><dt>추가 요청</dt><dd>${r.extraN}건 · ${r.extraH}시간</dd>`}
-        <dt>야간 출동</dt><dd>${r.nightN}건</dd>
+        <dt>야간·휴일 출동</dt><dd>${r.nightN}건</dd>
         <dt>자재비(카드)</dt><dd>${won(r.material)}</dd>
         <dt>평균 처리일</dt><dd>${r.avgDays ?? '-'}${r.avgDays !== null ? '일' : ''}</dd>
         <dt>많은 분류</dt><dd>${esc(r.top)}</dd></dl></div>`).join('')}</div>
@@ -667,7 +680,7 @@ function onFormInput(e) {
   const f = e.target.form;
   if (!f) return;
   if (f.id === 'reqForm' && ['prop', 'type'].includes(e.target.name)) syncReqForm(f);
-  if ((f.dataset.report || f.dataset.approve) && ['visitSlot', 'hours'].includes(e.target.name)) syncFee(f);
+  if ((f.dataset.report || f.dataset.approve) && ['visitSlot', 'hours', 'visitDate'].includes(e.target.name)) syncFee(f);
 }
 document.addEventListener('change', onFormInput);
 document.addEventListener('input', e => { if (e.target.name === 'hours') onFormInput(e); });
